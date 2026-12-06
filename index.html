@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kapé Tala · slow coffee in Baguio (concept)</title>
+  <meta name="description" content="Kapé Tala is a concept café site: single-origin beans from Benguet and Sagada, roasted every Monday. Menu, order ahead and directions.">
+  <meta name="theme-color" content="#2b1a12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232b1a12'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' text-anchor='middle' fill='%23f3ebe0'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="concept-bar">Concept site: Kapé Tala is a made-up café. Designed and built by <a href="https://github.com/JaiLeonor">Jairus Leonor</a>.</p>
+
+  <header class="site-head">
+    <a class="logo" href="#top">Kapé Tala</a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#order">Order</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a href="#story">Story</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-small" href="#order">Order ahead</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <h1>Slow coffee, early mornings.</h1>
+        <p class="lead">Single-origin beans from Benguet and Sagada, roasted in small batches every Monday.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#menu">See the menu</a>
+          <a class="btn btn-ghost" href="#order">Order ahead</a>
+        </div>
+        <p class="status" id="status" aria-live="polite">Open Monday to Saturday 6:30 am – 8 pm, Sunday 7 am – 6 pm</p>
+      </div>
+      <figure class="hero-pic">
+        <img src="img/latte-art-3.jpg" width="1920" height="1277" alt="A barista pouring milk into a latte, making a leaf pattern" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="menu" id="menu" aria-labelledby="menu-h">
+      <div class="section-head">
+        <h2 id="menu-h">This week</h2>
+        <p>Brewed from the Monday roast. Prices include everything; no service charge.</p>
+      </div>
+      <div class="menu-groups">
+        <div class="menu-group">
+          <h3>Coffee</h3>
+          <ul>
+            <li data-item="barako" data-price="160"><span class="m-name">Barako pour-over</span><span class="m-price">₱160</span><span class="m-desc">Strong and smoky Batangas liberica, brewed by hand.</span></li>
+            <li data-item="sagada" data-price="180"><span class="m-name">Sagada single origin</span><span class="m-price">₱180</span><span class="m-desc">Bright arabica from Sagada, citrus and brown sugar.</span></li>
+            <li data-item="latte" data-price="185"><span class="m-name">Muscovado latte</span><span class="m-price">₱185</span><span class="m-desc">Espresso, steamed milk, Negros muscovado.</span></li>
+            <li data-item="spanish" data-price="175"><span class="m-name">Spanish latte</span><span class="m-price">₱175</span><span class="m-desc">With condensed milk, hot or iced.</span></li>
+          </ul>
+        </div>
+        <div class="menu-group">
+          <h3>Not coffee</h3>
+          <ul>
+            <li data-item="tsokolate" data-price="150"><span class="m-name">Tablea tsokolate</span><span class="m-price">₱150</span><span class="m-desc">Thick Batangas tablea, whisked to order.</span></li>
+            <li data-item="salabat" data-price="110"><span class="m-name">Salabat</span><span class="m-price">₱110</span><span class="m-desc">Ginger tea with calamansi and honey.</span></li>
+          </ul>
+          <h3>From the oven</h3>
+          <ul>
+            <li data-item="ensaymada" data-price="95"><span class="m-name">Ube ensaymada</span><span class="m-price">₱95</span><span class="m-desc">Soft brioche, ube halaya, salted cheese.</span></li>
+            <li data-item="pandesal" data-price="60"><span class="m-name">Pandesal, three pieces</span><span class="m-price">₱60</span><span class="m-desc">Baked at six, with kesong puti.</span></li>
+          </ul>
+        </div>
+        <figure class="menu-pic">
+          <img src="img/filipino-ensaymada-ensaimada.jpg" width="1920" height="1465" alt="Two sugar-topped ensaymada on a white plate" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="order-h">
+      <div class="section-head">
+        <h2 id="order-h">Order ahead</h2>
+        <p>Pick what you'd like and when you'll come by. It's ready at the counter under your name.</p>
+      </div>
+      <form class="order-form" id="order-form" novalidate>
+        <fieldset class="order-items">
+          <legend>Your order</legend>
+          <ul id="order-list"></ul>
+        </fieldset>
+        <div class="order-side">
+          <label class="field">
+            <span>Pickup time</span>
+            <select id="pickup" name="pickup" required></select>
+          </label>
+          <label class="field">
+            <span>Your name</span>
+            <input name="name" required autocomplete="given-name">
+          </label>
+          <label class="field">
+            <span>Mobile number</span>
+            <input name="phone" type="tel" required autocomplete="tel" inputmode="tel" aria-describedby="phone-hint">
+            <small id="phone-hint">We'll text you when it's ready.</small>
+          </label>
+          <div class="order-total">
+            <span>Total</span>
+            <strong id="total">₱0</strong>
+          </div>
+          <p class="form-error" id="order-error" role="alert"></p>
+          <button class="btn btn-block" type="submit">Place order</button>
+        </div>
+      </form>
+      <div class="order-done" id="order-done" hidden tabindex="-1">
+        <h3>Thanks, <span id="done-name"></span>.</h3>
+        <p id="done-summary"></p>
+        <p class="note">This is a concept site, so no order was sent. On the real site this goes straight to the café.</p>
+        <button class="btn btn-ghost" type="button" id="order-again">Start a new order</button>
+      </div>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-h">
+      <div class="visit-text">
+        <h2 id="visit-h">Come by</h2>
+        <p class="address">Upper Session Road, Baguio City<br><span class="muted">Sample address for this concept</span></p>
+        <p>A short walk up from the Session Road jeepney stops. Street parking after 6 pm; bikes inside by the counter.</p>
+        <table class="hours">
+          <caption>Opening hours</caption>
+          <tbody id="hours"></tbody>
+        </table>
+      </div>
+      <div class="map">
+        <iframe title="Map of Session Road, Baguio City" src="https://www.openstreetmap.org/export/embed.html?bbox=120.5925%2C16.4080%2C120.6025%2C16.4160&amp;layer=mapnik" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="story-h">
+      <figure class="story-pic">
+        <img src="img/fresh-coffee-beans-roasting-machine.webp" width="1024" height="768" alt="Coffee beans turning in a roaster's cooling tray" loading="lazy" decoding="async">
+      </figure>
+      <div class="story-text">
+        <h2 id="story-h">Roasted on Mondays</h2>
+        <p>Every Monday the shop smells like a bakery. We roast one small batch from Benguet and one from Sagada, rest them a day, and brew them all week. When a batch runs out, it's gone until the next Monday.</p>
+        <p>We buy straight from two farming families we visit every harvest, and pay before the beans leave the mountain.</p>
+      </div>
+      <figure class="story-pic story-pic-2">
+        <img src="img/manual-drip-pour-over-coffee.jpg" width="1920" height="1278" alt="Hot water poured over coffee grounds in a paper filter" loading="lazy" decoding="async">
+      </figure>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p class="logo">Kapé Tala</p>
+    <p>A concept site for a made-up café, designed and built by Jairus Leonor (whimsicalcoda). <a href="https://github.com/JaiLeonor/kape-tala">See the code</a>.</p>
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/w/index.php?curid=70214602">Latte art 3</a> by Kim Sanso, CC0</li>
+        <li><a href="https://commons.wikimedia.org/w/index.php?curid=77812857">Filipino ensaymada</a> by Obsidian Soul, CC0</li>
+        <li><a href="https://www.rawpixel.com/image/6039167/photo-image-background-public-domain-coffee">Fresh coffee beans roasting machine</a>, rawpixel, CC0</li>
+        <li><a href="https://commons.wikimedia.org/w/index.php?curid=70214599">Manual drip (pour-over) coffee</a> by Kim Sanso, CC0</li>
+        <li>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></li>
+      </ul>
+    </details>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
