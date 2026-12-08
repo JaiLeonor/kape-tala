@@ -137,6 +137,11 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .story-pic-2 { align-self: end; }
 .story-pic-2 img { aspect-ratio: 1; }
 
+.not-found h1 { font-size: clamp(2.75rem, 1.6rem + 4vw, 4.5rem); line-height: 1; }
+/* The 404 page is shorter than most screens: let its main grow so the footer reaches the bottom. */
+body:has(.not-found) { display: flex; flex-direction: column; min-height: 100svh; }
+body:has(.not-found) main { flex: 1; }
+
 .site-foot { margin-top: clamp(80px, 10vw, 140px); background: var(--ink); color: var(--bg); padding: 48px var(--m); display: grid; gap: 16px; }
 .site-foot p { max-width: 60ch; }
 .credits summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; padding-block: 10px; }

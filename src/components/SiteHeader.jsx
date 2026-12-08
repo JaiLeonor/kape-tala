@@ -1,4 +1,6 @@
-export default function SiteHeader() {
+// `home` is '' on the home page, so the links jump within it, and '/' on other pages
+// (the 404), so they lead back to the home page's sections.
+export default function SiteHeader({ home = '' }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -8,16 +10,16 @@ export default function SiteHeader() {
       </p>
 
       <header className="site-head">
-        <a className="logo" href="#top">Kapé Tala</a>
+        <a className="logo" href={home || '#top'}>Kapé Tala</a>
         <nav aria-label="Main">
           <ul className="nav">
-            <li><a href="#menu">Menu</a></li>
-            <li><a href="#order">Order</a></li>
-            <li><a href="#visit">Visit</a></li>
-            <li><a href="#story">Story</a></li>
+            <li><a href={`${home}#menu`}>Menu</a></li>
+            <li><a href={`${home}#order`}>Order</a></li>
+            <li><a href={`${home}#visit`}>Visit</a></li>
+            <li><a href={`${home}#story`}>Story</a></li>
           </ul>
         </nav>
-        <a className="btn btn-small" href="#order">Order ahead</a>
+        <a className="btn btn-small" href={`${home}#order`}>Order ahead</a>
       </header>
     </>
   )
