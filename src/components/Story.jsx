@@ -1,11 +1,16 @@
-export default function Story() {
+// `roast` and `pourOver` are the sized copies of the two photos, passed in from index.astro.
+// Shown widths: the whole column on phones; above 860 px the first and third columns of the
+// 1fr 1fr 0.8fr grid, about 36% and 29% of the screen, at most about 480 and 390 px.
+export default function Story({ roast, pourOver }) {
   return (
     <section className="story" id="story" aria-labelledby="story-h">
       <figure className="story-pic">
         <img
-          src="/img/fresh-coffee-beans-roasting-machine.webp"
-          width="1024"
-          height="768"
+          src={roast.src}
+          srcSet={roast.srcSet}
+          sizes="(max-width: 860px) calc(100vw - 40px), min(36vw, 480px)"
+          width={roast.width}
+          height={roast.height}
           alt="Coffee beans turning in a roaster's cooling tray"
           loading="lazy"
           decoding="async"
@@ -21,9 +26,11 @@ export default function Story() {
       </div>
       <figure className="story-pic story-pic-2">
         <img
-          src="/img/manual-drip-pour-over-coffee.jpg"
-          width="1920"
-          height="1278"
+          src={pourOver.src}
+          srcSet={pourOver.srcSet}
+          sizes="(max-width: 860px) calc(100vw - 40px), min(29vw, 390px)"
+          width={pourOver.width}
+          height={pourOver.height}
           alt="Hot water poured over coffee grounds in a paper filter"
           loading="lazy"
           decoding="async"

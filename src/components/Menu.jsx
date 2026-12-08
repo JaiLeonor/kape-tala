@@ -2,7 +2,8 @@ import { Fragment } from 'react'
 import { MENU } from '../data/menu.js'
 import { peso } from '../lib/format.js'
 
-export default function Menu() {
+// `photo` is the sized copies of the ensaymada photo, passed in from index.astro.
+export default function Menu({ photo }) {
   return (
     <section className="menu" id="menu" aria-labelledby="menu-h">
       <div className="section-head">
@@ -29,10 +30,14 @@ export default function Menu() {
           </div>
         ))}
         <figure className="menu-pic">
+          {/* Shown width: the whole column on phones; above 860 px the third menu column, about
+              31% of the screen and at most about 420 px. */}
           <img
-            src="/img/filipino-ensaymada-ensaimada.jpg"
-            width="1920"
-            height="1465"
+            src={photo.src}
+            srcSet={photo.srcSet}
+            sizes="(max-width: 860px) calc(100vw - 40px), min(31vw, 420px)"
+            width={photo.width}
+            height={photo.height}
             alt="Two sugar-topped ensaymada on a white plate"
             loading="lazy"
             decoding="async"
