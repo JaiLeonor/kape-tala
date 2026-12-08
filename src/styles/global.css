@@ -59,6 +59,11 @@ h3 { font-size: 1.5rem; }
 }
 .btn:hover { background: #47301f; border-color: #47301f; }
 .btn:active { transform: scale(0.97); }
+/* Before the order form's script runs, Place order is disabled: dimmed, with a turning ring, so it
+   reads as "loading", not as a button that does nothing. Hovering doesn't darken it. */
+.btn:disabled, .btn:disabled:hover { opacity: 0.6; cursor: progress; gap: 10px; background: var(--ink); border-color: var(--ink); transform: none; }
+.btn:disabled::before { content: ''; width: 0.875em; height: 0.875em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: btn-spin 0.8s linear infinite; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
 .btn-ghost { background: transparent; color: var(--ink); }
 .btn-ghost:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn-small { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; }
@@ -177,4 +182,11 @@ body:has(.not-found) main { flex: 1; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  /* Slowed, not stopped: a still ring no longer reads as "loading". */
+  .btn:disabled::before { animation-duration: 6s; }
+}
+/* Windows high contrast paints all four borders the same colour, closing the ring into an "O". Keep its
+   open side, drawn in the system's colour for unavailable things. */
+@media (forced-colors: active) {
+  .btn:disabled::before { forced-color-adjust: none; border-color: GrayText; border-right-color: transparent; }
 }
