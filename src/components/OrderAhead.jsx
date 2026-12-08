@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from 'react'
+import { MENU_ITEMS } from '../data/menu.js'
+import { HOURS } from '../data/hours.js'
+import { clock, peso } from '../lib/format.js'
+import { manilaNow } from '../lib/manila.js'
+
+const MAX_QTY = 9
+
+// Pickup times: every 15 minutes from 20 minutes from now until 30 minutes before closing.
+// When today has no times left, offer tomorrow's.
+function pickupTimes() {
+  const now = manilaNow()
+  const [, opens, closes] = HOURS[now.day]
+  const slots = []
+  const start = Math.ceil(Math.max(opens, now.minutes + 20) / 15) * 15
+  for (let m = start; m <= closes - 30; m += 15) {
+    slots.push({ label: `Today, ${clock(m)}`, value: `Today ${clock(m)}` })
+  }
+  if (slots.length) return slots
+
+  const [nextDay, nextOpens, nextCloses] = HOURS[(now.day + 1) % 7]
+  for (let m = nextOpens + 30; m <= nextCloses - 30; m += 15) {
+    slots.push({ label: `${nextDay}, ${clock(m)}`, value: `${nextDay} ${clock(m)}` })
+  }
+  return slots
+}
+
+const noItems = () => Object.fromEntries(MENU_ITEMS.map((item) => [item.id, 0]))
+
+export default function OrderAhead() {
+  const [qty, setQty] = useState(noItems)
+  const [times, setTimes] = useState([])
+  const [pickup, setPickup] = useState('')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [error, setError] = useState('')
+  const [placed, setPlaced] = useState(null)
+
+  const listRef = useRef(null)
+  const nameRef = useRef(null)
+  const phoneRef = useRef(null)
+  const doneRef = useRef(null)
+  const startingAgain = useRef(false)
+
+  const firstAddButton = () => listRef.current.querySelector('button[data-step="1"]')
+  const total = MENU_ITEMS.reduce((sum, item) => sum + qty[item.id] * item.price, 0)
+
+  // Pickup times depend on the clock, so they're worked out in the browser, never at build time.
+  function refreshTimes() {
+    const slots = pickupTimes()
+    setTimes(slots)
+    setPickup(slots[0]?.value ?? '')
+  }
+  useEffect(() => refreshTimes(), [])
+
+  // Move focus to the confirmation once it shows, and back to the first item after "start a new order".
+  useEffect(() => {
+    if (placed) {
+      doneRef.current.focus()
+    } else if (startingAgain.current) {
+      startingAgain.current = false
+      firstAddButton().focus()
+    }
+  }, [placed])
+
+  function step(id, change) {
+    setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(MAX_QTY, q[id] + change)) }))
+  }
+
+  function placeOrder(e) {
+    e.preventDefault()
+    const chosen = MENU_ITEMS.filter((item) => qty[item.id] > 0)
+    if (!chosen.length) {
+      setError('Add at least one item to your order.')
+      firstAddButton().focus()
+      return
+    }
+    const missing = [
+      [name, 'your name', nameRef],
+      [phone, 'mobile number', phoneRef],
+    ].find(([value]) => !value.trim())
+    if (missing) {
+      setError(`Please fill in ${missing[1]}.`)
+      missing[2].current.focus()
+      return
+    }
+    setError('')
+    const items = chosen.map((item) => `${qty[item.id]} × ${item.name}`).join(', ')
+    setPlaced({ name: name.trim(), summary: `${items}. Total ${peso(total)}, ready ${pickup}.` })
+  }
+
+  function startAgain() {
+    setQty(noItems())
+    setName('')
+    setPhone('')
+    refreshTimes()
+    startingAgain.current = true
+    setPlaced(null)
+  }
+
+  return (
+    <section className="order" id="order" aria-labelledby="order-h">
+      <div className="section-head">
+        <h2 id="order-h">Order ahead</h2>
+        <p>Pick what you'd like and when you'll come by. It's ready at the counter under your name.</p>
+      </div>
+
+      {placed ? (
+        <div className="order-done" id="order-done" tabIndex={-1} ref={doneRef}>
+          <h3>Thanks, <span id="done-name">{placed.name}</span>.</h3>
+          <p id="done-summary">{placed.summary}</p>
+          <p className="note">This is a concept site, so no order was sent. On the real site this goes straight to the café.</p>
+          <button className="btn btn-ghost" type="button" id="order-again" onClick={startAgain}>Start a new order</button>
+        </div>
+      ) : (
+        <form className="order-form" id="order-form" noValidate onSubmit={placeOrder}>
+          <fieldset className="order-items">
+            <legend>Your order</legend>
+            <ul id="order-list" ref={listRef}>
+              {MENU_ITEMS.map((item) => (
+                <li className="order-row" key={item.id}>
+                  <span>{item.name}</span>
+                  <span className="o-price">{peso(item.price)}</span>
+                  <span className="stepper" role="group" aria-label={`${item.name} quantity`}>
+                    <button
+                      type="button"
+                      data-step="-1"
+                      aria-label={`One less ${item.name}`}
+                      disabled={qty[item.id] === 0}
+                      onClick={() => step(item.id, -1)}
+                    >
+                      −
+                    </button>
+                    <output aria-live="polite">{qty[item.id]}</output>
+                    <button
+                      type="button"
+                      data-step="1"
+                      aria-label={`One more ${item.name}`}
+                      disabled={qty[item.id] >= MAX_QTY}
+                      onClick={() => step(item.id, 1)}
+                    >
+                      +
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+          <div className="order-side">
+            <label className="field">
+              <span>Pickup time</span>
+              <select id="pickup" name="pickup" required value={pickup} onChange={(e) => setPickup(e.target.value)}>
+                {times.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Your name</span>
+              <input name="name" required autoComplete="given-name" ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
+            <label className="field">
+              <span>Mobile number</span>
+              <input
+                name="phone"
+                type="tel"
+                required
+                autoComplete="tel"
+                inputMode="tel"
+                aria-describedby="phone-hint"
+                ref={phoneRef}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+              <small id="phone-hint">We'll text you when it's ready.</small>
+            </label>
+            <div className="order-total">
+              <span>Total</span>
+              <strong id="total">{peso(total)}</strong>
+            </div>
+            <p className="form-error" id="order-error" role="alert">{error}</p>
+            <button className="btn btn-block" type="submit">Place order</button>
+          </div>
+        </form>
+      )}
+    </section>
+  )
+}
