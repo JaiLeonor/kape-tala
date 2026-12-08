@@ -28,6 +28,7 @@ function pickupTimes() {
 const noItems = () => Object.fromEntries(MENU_ITEMS.map((item) => [item.id, 0]))
 
 export default function OrderAhead() {
+  const [ready, setReady] = useState(false)
   const [qty, setQty] = useState(noItems)
   const [times, setTimes] = useState([])
   const [pickup, setPickup] = useState('')
@@ -51,7 +52,15 @@ export default function OrderAhead() {
     setTimes(slots)
     setPickup(slots[0]?.value ?? '')
   }
-  useEffect(() => refreshTimes(), [])
+
+  // Once the island is running: keep anything typed before it started, fill in the pickup
+  // times, and only then let Place order submit.
+  useEffect(() => {
+    setName(nameRef.current.value)
+    setPhone(phoneRef.current.value)
+    refreshTimes()
+    setReady(true)
+  }, [])
 
   // Move focus to the confirmation once it shows, and back to the first item after "start a new order".
   useEffect(() => {
@@ -179,7 +188,9 @@ export default function OrderAhead() {
               <strong id="total">{peso(total)}</strong>
             </div>
             <p className="form-error" id="order-error" role="alert">{error}</p>
-            <button className="btn btn-block" type="submit">Place order</button>
+            {/* Disabled until the island runs, so an early tap or Enter can't send the form to the address bar. */}
+            <button className="btn btn-block" type="submit" disabled={!ready}>Place order</button>
+            <noscript><p className="note">Ordering ahead needs JavaScript turned on.</p></noscript>
           </div>
         </form>
       )}
