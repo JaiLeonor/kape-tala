@@ -25,7 +25,9 @@
   --muted: #6b5546;
   --acc: #b5532c;
   --acc-ink: #fff;
-  --m: clamp(20px, 4vw, 48px);
+  /* Side margin. On screens wider than about 1,540 px it grows so the content stays a 1,440 px
+     column in the middle (100% is the page width wherever --m is used). */
+  --m: max(clamp(20px, 4vw, 48px), (100% - 1440px) / 2);
   --serif: var(--font-serif);
   --sans: var(--font-sans);
 }
