@@ -29,4 +29,4 @@ npm run build     # writes the finished site to dist/
 npm run preview   # serves dist/ the way visitors get it
 ```
 
-Photo credits are in the page footer and in `public/img/credits.json`.
+Photo credits are in the page footer and in `public/img/credits.json`. The photos are in `src/assets/img`; the build makes 640, 960, 1280 and 1920 px WebP copies of each (never wider than the original).
