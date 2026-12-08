@@ -2,36 +2,42 @@ import { useEffect, useRef, useState } from 'react'
 import { MENU_ITEMS } from '../data/menu.js'
 import { HOURS } from '../data/hours.js'
 import { clock, peso } from '../lib/format.js'
-import { manilaNow } from '../lib/manila.js'
+import { manilaNow, pageLoadNow, useManilaNow } from '../lib/manila.js'
 
 const MAX_QTY = 9
 const BAD_NUMBER = 'Please enter a mobile number, like 0917 123 4567.'
 
-// Pickup times: every 15 minutes from 20 minutes from now until 30 minutes before closing.
-// When today has no times left, offer tomorrow's.
-function pickupTimes() {
-  const now = manilaNow()
+// Pickup times as { day, mins }: every 15 minutes from 20 minutes from now until 30 minutes
+// before closing. When today has no times left, tomorrow's, from opening time.
+function pickupSlots(now) {
   const [, opens, closes] = HOURS[now.day]
   const slots = []
   const start = Math.ceil(Math.max(opens, now.minutes + 20) / 15) * 15
-  for (let m = start; m <= closes - 30; m += 15) {
-    slots.push({ label: `Today, ${clock(m)}`, value: `Today ${clock(m)}` })
-  }
+  for (let m = start; m <= closes - 30; m += 15) slots.push({ day: now.day, mins: m })
   if (slots.length) return slots
 
-  const [nextDay, nextOpens, nextCloses] = HOURS[(now.day + 1) % 7]
-  for (let m = nextOpens + 30; m <= nextCloses - 30; m += 15) {
-    slots.push({ label: `${nextDay}, ${clock(m)}`, value: `${nextDay} ${clock(m)}` })
-  }
+  const day = (now.day + 1) % 7
+  const [, nextOpens, nextCloses] = HOURS[day]
+  for (let m = nextOpens; m <= nextCloses - 30; m += 15) slots.push({ day, mins: m })
   return slots
+}
+
+// A slot's value names the day and time, so it stays the same slot after midnight.
+const slotValue = (slot) => `${slot.day}-${slot.mins}`
+// "Today" or the day's name, worked out from the current time so the labels never go stale.
+const slotDay = (slot, now) => (slot.day === now.day ? 'today' : HOURS[slot.day][0])
+const slotLabel = (slot, now) => {
+  const day = slotDay(slot, now)
+  return `${day[0].toUpperCase()}${day.slice(1)}, ${clock(slot.mins)}`
 }
 
 const noItems = () => Object.fromEntries(MENU_ITEMS.map((item) => [item.id, 0]))
 
 export default function OrderAhead() {
+  const now = useManilaNow()
   const [ready, setReady] = useState(false)
   const [qty, setQty] = useState(noItems)
-  const [times, setTimes] = useState([])
+  const [slots, setSlots] = useState([])
   const [pickup, setPickup] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -41,6 +47,7 @@ export default function OrderAhead() {
   const [placed, setPlaced] = useState(null)
 
   const listRef = useRef(null)
+  const pickupRef = useRef(null)
   const nameRef = useRef(null)
   const phoneRef = useRef(null)
   const doneRef = useRef(null)
@@ -50,18 +57,18 @@ export default function OrderAhead() {
   const total = MENU_ITEMS.reduce((sum, item) => sum + qty[item.id] * item.price, 0)
 
   // Pickup times depend on the clock, so they're worked out in the browser, never at build time.
-  function refreshTimes() {
-    const slots = pickupTimes()
-    setTimes(slots)
-    setPickup(slots[0]?.value ?? '')
+  function refreshTimes(reading) {
+    const fresh = pickupSlots(reading)
+    setSlots(fresh)
+    setPickup(fresh[0] ? slotValue(fresh[0]) : '')
   }
 
   // Once the island is running: keep anything typed before it started, fill in the pickup
-  // times, and only then let Place order submit.
+  // times from the page's shared clock reading, and only then let Place order submit.
   useEffect(() => {
     setName(nameRef.current.value)
     setPhone(phoneRef.current.value)
-    refreshTimes()
+    refreshTimes(pageLoadNow())
     setReady(true)
   }, [])
 
@@ -115,20 +122,32 @@ export default function OrderAhead() {
       fail(BAD_NUMBER, 'phone', phoneRef)
       return
     }
+    // The page may have been open a while: check the chosen time is still on offer.
+    const reading = manilaNow()
+    const fresh = pickupSlots(reading)
+    const slot = fresh.find((s) => slotValue(s) === pickup)
+    if (!slot) {
+      setSlots(fresh)
+      setPickup(fresh[0] ? slotValue(fresh[0]) : '')
+      fail('That pickup time has passed. Please choose another.', 'pickup', pickupRef)
+      return
+    }
     edited()
     const items = chosen.map((item) => `${qty[item.id]} × ${item.name}`).join(', ')
-    setPlaced({ name: name.trim(), summary: `${items}. Total ${peso(total)}, ready ${pickup}.` })
+    const when = `${slotDay(slot, reading)} at ${clock(slot.mins)}`
+    setPlaced({ name: name.trim(), summary: `${items}. Total ${peso(total)}, ready ${when}.` })
   }
 
   function startAgain() {
     setQty(noItems())
     setName('')
     setPhone('')
-    refreshTimes()
+    refreshTimes(manilaNow())
     startingAgain.current = true
     setPlaced(null)
   }
 
+  const labelNow = now ?? (slots.length ? pageLoadNow() : null)
   const invalid = (field) => badField === field
 
   return (
@@ -188,15 +207,19 @@ export default function OrderAhead() {
                 id="pickup"
                 name="pickup"
                 required
+                ref={pickupRef}
+                aria-invalid={invalid('pickup')}
+                aria-describedby={invalid('pickup') ? 'order-error' : undefined}
                 value={pickup}
                 onChange={(e) => {
                   setPickup(e.target.value)
                   edited()
                 }}
               >
-                {times.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
+                {labelNow &&
+                  slots.map((slot) => (
+                    <option key={slotValue(slot)} value={slotValue(slot)}>{slotLabel(slot, labelNow)}</option>
+                  ))}
               </select>
             </label>
             <label className="field">
