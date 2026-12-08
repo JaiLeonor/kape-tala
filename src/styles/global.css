@@ -1,3 +1,23 @@
+/* Local fonts resized to take up the same space as the web fonts, so text doesn't re-wrap when
+   they arrive. Values are Astro's own formula (capsize) applied to the latin font files:
+   size-adjust = the web font's average letter width / the local font's. */
+@font-face {
+  font-family: 'Young Serif fallback';
+  src: local('Times New Roman');
+  size-adjust: 125.7846%;
+  ascent-override: 83.158%;
+  descent-override: 29.0974%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter fallback';
+  src: local('Arial');
+  size-adjust: 107.1194%;
+  ascent-override: 90.4365%;
+  descent-override: 22.518%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg: #f3ebe0;
   --ink: #2b1a12;
@@ -6,13 +26,14 @@
   --acc: #b5532c;
   --acc-ink: #fff;
   --m: clamp(20px, 4vw, 48px);
-  --serif: 'Young Serif', Georgia, serif;
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 Inter, system-ui, sans-serif; overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); overflow-x: clip; }
 img, iframe { display: block; max-width: 100%; }
 img { height: auto; }
 ul { list-style: none; padding: 0; }
@@ -31,7 +52,7 @@ h3 { font-size: 1.5rem; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 0 24px; border-radius: 999px;
   background: var(--ink); color: var(--bg); border: 2px solid var(--ink);
-  font: 600 16px/1 Inter, sans-serif; text-decoration: none; cursor: pointer;
+  font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer;
   transition: transform 0.15s, background-color 0.2s, color 0.2s;
 }
 .btn:hover { background: #47301f; border-color: #47301f; }
@@ -81,13 +102,13 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .order-row > span:first-child { overflow-wrap: anywhere; }
 .order-row .o-price { color: var(--muted); font-variant-numeric: tabular-nums; }
 .stepper { display: inline-flex; align-items: center; background: var(--soft); border-radius: 999px; }
-.stepper button { width: 44px; height: 44px; border: 0; background: transparent; font: 600 20px/1 Inter, sans-serif; color: var(--ink); cursor: pointer; border-radius: 50%; }
+.stepper button { width: 44px; height: 44px; border: 0; background: transparent; font: 600 20px/1 var(--sans); color: var(--ink); cursor: pointer; border-radius: 50%; }
 .stepper button:hover { background: #d8c8b3; }
 .stepper button[aria-disabled='true'] { color: #a8968a; cursor: default; background: transparent; }
 .stepper output { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .order-side { background: var(--soft); padding: 28px; display: grid; gap: 20px; position: sticky; top: 16px; }
 .field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
-.field input, .field select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #857059; background: #fffaf3; font: 400 16px Inter, sans-serif; color: var(--ink); border-radius: 8px; }
+.field input, .field select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #857059; background: #fffaf3; font: 400 16px var(--sans); color: var(--ink); border-radius: 8px; }
 .field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #9a3412; box-shadow: 0 0 0 1px #9a3412; }
 .field small { font-weight: 400; color: var(--muted); }
 .order-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
@@ -100,7 +121,7 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .visit { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start; }
 .visit-text { display: grid; gap: 20px; }
 .address { font: 400 22px/1.3 var(--serif); }
-.address .muted { font: 400 14px Inter, sans-serif; }
+.address .muted { font: 400 14px var(--sans); }
 .hours { border-collapse: collapse; width: 100%; max-width: 420px; font-variant-numeric: tabular-nums; }
 .hours caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
 .hours th, .hours td { text-align: left; padding: 8px 0; border-bottom: 1px solid #d6c6b2; font-weight: 400; }
