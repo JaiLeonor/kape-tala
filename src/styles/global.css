@@ -83,7 +83,7 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .stepper output { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .order-side { background: var(--soft); padding: 28px; display: grid; gap: 20px; position: sticky; top: 16px; }
 .field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
-.field input, .field select { min-height: 48px; padding: 10px 14px; border: 1px solid #b9a690; background: #fffaf3; font: 400 16px Inter, sans-serif; color: var(--ink); border-radius: 8px; }
+.field input, .field select { min-height: 48px; padding: 10px 14px; border: 1px solid #857059; background: #fffaf3; font: 400 16px Inter, sans-serif; color: var(--ink); border-radius: 8px; }
 .field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #9a3412; box-shadow: 0 0 0 1px #9a3412; }
 .field small { font-weight: 400; color: var(--muted); }
 .order-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
@@ -102,7 +102,7 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .hours th, .hours td { text-align: left; padding: 8px 0; border-bottom: 1px solid #d6c6b2; font-weight: 400; }
 .hours td { text-align: right; }
 .hours tr.today { font-weight: 600; }
-.hours tr.today th, .hours tr.today td { font-weight: 600; color: var(--acc); }
+.hours tr.today th, .hours tr.today td { font-weight: 600; color: #9a3412; }
 .map iframe { width: 100%; height: 440px; border: 0; }
 
 .story { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 48px; align-items: center; }
