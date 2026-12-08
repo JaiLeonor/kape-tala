@@ -128,7 +128,10 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .hours td { text-align: right; }
 .hours tr.today { font-weight: 600; }
 .hours tr.today th, .hours tr.today td { font-weight: 600; color: #9a3412; }
-.map iframe { width: 100%; height: 440px; border: 0; }
+/* The map ignores the pointer so a swipe or mouse wheel over it scrolls the page; the link
+   under it opens the full, movable map. Keyboard users can still tab into it. */
+.map iframe { width: 100%; height: 440px; border: 0; pointer-events: none; }
+.map-link { display: inline-block; margin-top: 8px; padding: 10px 0; font-weight: 600; }
 
 .story { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 48px; align-items: center; }
 .story-text { display: grid; gap: 20px; }
