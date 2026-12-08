@@ -118,7 +118,7 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 
 .site-foot { margin-top: clamp(80px, 10vw, 140px); background: var(--ink); color: var(--bg); padding: 48px var(--m); display: grid; gap: 16px; }
 .site-foot p { max-width: 60ch; }
-.credits summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.credits summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; padding-block: 10px; }
 .credits ul { display: grid; gap: 6px; font-size: 14px; padding-top: 8px; }
 
 @media (max-width: 860px) {

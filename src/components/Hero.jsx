@@ -1,7 +1,7 @@
 // The first screen. `children` is the live opening status, passed in from index.astro.
 export default function Hero({ children }) {
   return (
-    <section className="hero" id="top">
+    <section className="hero">
       <div className="hero-copy">
         <h1>Slow coffee, early mornings.</h1>
         <p className="lead">Single-origin beans from Benguet and Sagada, roasted in small batches every Monday.</p>
