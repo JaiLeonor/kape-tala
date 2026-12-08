@@ -5,6 +5,7 @@ import { clock, peso } from '../lib/format.js'
 import { manilaNow } from '../lib/manila.js'
 
 const MAX_QTY = 9
+const BAD_NUMBER = 'Please enter a mobile number, like 0917 123 4567.'
 
 // Pickup times: every 15 minutes from 20 minutes from now until 30 minutes before closing.
 // When today has no times left, offer tomorrow's.
@@ -35,6 +36,8 @@ export default function OrderAhead() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
+  const [tries, setTries] = useState(0)
+  const [badField, setBadField] = useState('')
   const [placed, setPlaced] = useState(null)
 
   const listRef = useRef(null)
@@ -72,28 +75,47 @@ export default function OrderAhead() {
     }
   }, [placed])
 
+  // Any change can fix what the message was about, so it goes; Place order checks everything again.
+  function edited() {
+    setError('')
+    setBadField('')
+  }
+
   function step(id, change) {
     setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(MAX_QTY, q[id] + change)) }))
+    edited()
+  }
+
+  // One shared message line (kept on purpose). The field it's about is marked invalid and
+  // pointed at the message; the counter puts a fresh node in the alert so a repeat is read again.
+  function fail(message, field, ref) {
+    setError(message)
+    setTries((n) => n + 1)
+    setBadField(field)
+    ref?.current.focus()
   }
 
   function placeOrder(e) {
     e.preventDefault()
     const chosen = MENU_ITEMS.filter((item) => qty[item.id] > 0)
     if (!chosen.length) {
-      setError('Add at least one item to your order.')
-      firstAddButton().focus()
+      // Focus stays on Place order, right under the message.
+      fail('Add at least one item to your order.', '')
       return
     }
     const missing = [
-      [name, 'your name', nameRef],
-      [phone, 'mobile number', phoneRef],
+      [name, 'your name', 'name', nameRef],
+      [phone, 'your mobile number', 'phone', phoneRef],
     ].find(([value]) => !value.trim())
     if (missing) {
-      setError(`Please fill in ${missing[1]}.`)
-      missing[2].current.focus()
+      fail(`Please fill in ${missing[1]}.`, missing[2], missing[3])
       return
     }
-    setError('')
+    if (!/^\+?\d{10,13}$/.test(phone.replace(/[\s().-]/g, ''))) {
+      fail(BAD_NUMBER, 'phone', phoneRef)
+      return
+    }
+    edited()
     const items = chosen.map((item) => `${qty[item.id]} × ${item.name}`).join(', ')
     setPlaced({ name: name.trim(), summary: `${items}. Total ${peso(total)}, ready ${pickup}.` })
   }
@@ -106,6 +128,8 @@ export default function OrderAhead() {
     startingAgain.current = true
     setPlaced(null)
   }
+
+  const invalid = (field) => badField === field
 
   return (
     <section className="order" id="order" aria-labelledby="order-h">
@@ -131,11 +155,13 @@ export default function OrderAhead() {
                   <span>{item.name}</span>
                   <span className="o-price">{peso(item.price)}</span>
                   <span className="stepper" role="group" aria-label={`${item.name} quantity`}>
+                    {/* aria-disabled, not disabled: a disabled button loses keyboard focus the
+                        moment it reaches its limit. step() already keeps the count within 0-9. */}
                     <button
                       type="button"
                       data-step="-1"
                       aria-label={`One less ${item.name}`}
-                      disabled={qty[item.id] === 0}
+                      aria-disabled={qty[item.id] === 0}
                       onClick={() => step(item.id, -1)}
                     >
                       −
@@ -145,7 +171,7 @@ export default function OrderAhead() {
                       type="button"
                       data-step="1"
                       aria-label={`One more ${item.name}`}
-                      disabled={qty[item.id] >= MAX_QTY}
+                      aria-disabled={qty[item.id] >= MAX_QTY}
                       onClick={() => step(item.id, 1)}
                     >
                       +
@@ -158,7 +184,16 @@ export default function OrderAhead() {
           <div className="order-side">
             <label className="field">
               <span>Pickup time</span>
-              <select id="pickup" name="pickup" required value={pickup} onChange={(e) => setPickup(e.target.value)}>
+              <select
+                id="pickup"
+                name="pickup"
+                required
+                value={pickup}
+                onChange={(e) => {
+                  setPickup(e.target.value)
+                  edited()
+                }}
+              >
                 {times.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
                 ))}
@@ -166,28 +201,45 @@ export default function OrderAhead() {
             </label>
             <label className="field">
               <span>Your name</span>
-              <input name="name" required autoComplete="given-name" ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} />
+              <input
+                name="name"
+                required
+                autoComplete="given-name"
+                ref={nameRef}
+                aria-invalid={invalid('name')}
+                aria-describedby={invalid('name') ? 'order-error' : undefined}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  edited()
+                }}
+              />
             </label>
             <label className="field">
-              <span>Mobile number</span>
+              <span id="phone-label">Mobile number</span>
               <input
                 name="phone"
                 type="tel"
                 required
                 autoComplete="tel"
                 inputMode="tel"
-                aria-describedby="phone-hint"
+                aria-labelledby="phone-label"
+                aria-describedby={invalid('phone') ? 'phone-hint order-error' : 'phone-hint'}
+                aria-invalid={invalid('phone')}
                 ref={phoneRef}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value)
+                  edited()
+                }}
               />
               <small id="phone-hint">We'll text you when it's ready.</small>
             </label>
-            <div className="order-total">
+            <div className="order-total" aria-live="polite" aria-atomic="true">
               <span>Total</span>
               <strong id="total">{peso(total)}</strong>
             </div>
-            <p className="form-error" id="order-error" role="alert">{error}</p>
+            <p className="form-error" id="order-error" role="alert">{error && <span key={tries}>{error}</span>}</p>
             {/* Disabled until the island runs, so an early tap or Enter can't send the form to the address bar. */}
             <button className="btn btn-block" type="submit" disabled={!ready}>Place order</button>
             <noscript><p className="note">Ordering ahead needs JavaScript turned on.</p></noscript>

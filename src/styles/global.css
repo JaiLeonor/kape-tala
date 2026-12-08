@@ -78,11 +78,12 @@ section { padding: clamp(80px, 10vw, 140px) var(--m) 0; }
 .stepper { display: inline-flex; align-items: center; background: var(--soft); border-radius: 999px; }
 .stepper button { width: 44px; height: 44px; border: 0; background: transparent; font: 600 20px/1 Inter, sans-serif; color: var(--ink); cursor: pointer; border-radius: 50%; }
 .stepper button:hover { background: #d8c8b3; }
-.stepper button:disabled { color: #a8968a; cursor: default; background: transparent; }
+.stepper button[aria-disabled='true'] { color: #a8968a; cursor: default; background: transparent; }
 .stepper output { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .order-side { background: var(--soft); padding: 28px; display: grid; gap: 20px; position: sticky; top: 16px; }
 .field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
 .field input, .field select { min-height: 48px; padding: 10px 14px; border: 1px solid #b9a690; background: #fffaf3; font: 400 16px Inter, sans-serif; color: var(--ink); border-radius: 8px; }
+.field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #9a3412; box-shadow: 0 0 0 1px #9a3412; }
 .field small { font-weight: 400; color: var(--muted); }
 .order-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
 .order-total strong { font: 400 28px var(--serif); font-variant-numeric: tabular-nums; }
