@@ -1,0 +1,48 @@
+---
+import { getImage } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Hero from '../components/Hero.jsx'
+import OpenStatus from '../components/OpenStatus.jsx'
+import Menu from '../components/Menu.jsx'
+import OrderAhead from '../components/OrderAhead.jsx'
+import Visit from '../components/Visit.jsx'
+import HoursTable from '../components/HoursTable.jsx'
+import Story from '../components/Story.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
+import lattePhoto from '../assets/img/latte-art-3.jpg'
+import ensaymadaPhoto from '../assets/img/filipino-ensaymada-ensaimada.jpg'
+import roastPhoto from '../assets/img/fresh-coffee-beans-roasting-machine.webp'
+import pourOverPhoto from '../assets/img/manual-drip-pour-over-coffee.jpg'
+
+// Every component is React. Ones without a client:* directive become plain HTML at build time
+// and send no JavaScript; ones with it (the opening status, the order form, the hours table)
+// also run in the browser, because they depend on the clock or respond to taps.
+
+// Each photo is made into WebP copies 640, 960, 1280 and 1920 px wide at build time (never wider than
+// the original); the browser downloads the smallest copy that covers the photo on screen.
+async function sized(src) {
+  const img = await getImage({ src, widths: [640, 960, 1280, 1920], format: 'webp', quality: 75 })
+  return { src: img.src, srcSet: img.srcSet.attribute, width: img.attributes.width, height: img.attributes.height }
+}
+const [latte, ensaymada, roast, pourOver] = await Promise.all([lattePhoto, ensaymadaPhoto, roastPhoto, pourOverPhoto].map(sized))
+---
+
+<Layout
+  title="Kapé Tala · slow coffee in Baguio (concept)"
+  description="Kapé Tala is a concept café site: single-origin beans from Benguet and Sagada, roasted every Monday. Menu, order ahead and directions."
+>
+  <SiteHeader />
+  <main id="main">
+    <Hero photo={latte}>
+      <OpenStatus client:load />
+    </Hero>
+    <Menu photo={ensaymada} />
+    <OrderAhead client:idle />
+    <Visit>
+      <HoursTable client:idle />
+    </Visit>
+    <Story roast={roast} pourOver={pourOver} />
+  </main>
+  <SiteFooter />
+</Layout>

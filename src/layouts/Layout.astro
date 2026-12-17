@@ -1,0 +1,30 @@
+---
+import { Font } from 'astro:assets'
+import '../styles/global.css'
+
+const { title, description } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2b1a12" />
+    <!-- Icon files in public/: the .ico for browsers and crawlers that ask for it, the SVG for the
+         rest, and an opaque 180 px PNG for phone home screens. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-serif" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-sans" preload={[{ weight: 400, subset: 'latin' }, { weight: 600, subset: 'latin' }]} />
+    <!-- With scripts off the order form never becomes ready: hide its turning ring and show the
+         button can't be used. "html" makes these outweigh the site stylesheet, which loads after. -->
+    <noscript><style is:inline>html .btn:disabled, html .btn:disabled:hover { cursor: not-allowed; } .btn:disabled::before { display: none; }</style></noscript>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

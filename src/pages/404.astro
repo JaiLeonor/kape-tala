@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro'
+import SiteHeader from '../components/SiteHeader.jsx'
+import SiteFooter from '../components/SiteFooter.jsx'
+
+// Built as dist/404.html. Hosts serve it with a 404 status for any address that doesn't exist,
+// instead of falling back to the home page.
+---
+
+<Layout
+  title="Page not found · Kapé Tala (concept)"
+  description="This page doesn't exist on the Kapé Tala concept site."
+>
+  <SiteHeader home="/" />
+  <main id="main">
+    <section class="not-found">
+      <h1>Page not found</h1>
+      <p class="lead">There's nothing at this address.</p>
+      <a class="btn" href="/">Go to the home page</a>
+    </section>
+  </main>
+  <SiteFooter />
+</Layout>

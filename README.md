@@ -10,12 +10,23 @@ A concept website for a made-up café in Baguio City that roasts beans from Beng
 
 Forms show a confirmation only; nothing is sent, because there is no café.
 
+## How it's built
+
+React components, built into a static site with [Astro](https://astro.build). The page arrives as finished HTML, so the menu and prices show up for search engines and link previews. Only the parts that depend on the clock or respond to taps (opening status, order form, hours table) run React in the browser.
+
+- `src/pages/index.astro`: the page, assembled from the components
+- `src/components/`: one React component per section
+- `src/data/`: the menu and opening hours, shared by every section that shows them
+
 ## Run it
 
-Plain HTML, CSS and JavaScript, no build step. Open `index.html`, or serve the folder:
+Needs Node.js 22.23 or newer.
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev       # http://localhost:4321, reloads as you edit
+npm run build     # writes the finished site to dist/
+npm run preview   # serves dist/ the way visitors get it
 ```
 
-Photo credits are in the page footer and in `img/credits.json`.
+Photo credits are in the page footer and in `public/img/credits.json`. The photos are in `src/assets/img`; the build makes 640, 960, 1280 and 1920 px WebP copies of each (never wider than the original).
